@@ -1,0 +1,59 @@
+%YAML 1.2
+---
+# A small selection from Pygments' RocqLexer, with Minks declarations.
+name: Rocq
+file_extensions: [rocq, coq]
+scope: source.rocq
+variables:
+  boundary: "(?![\\w'])"
+contexts:
+  main:
+    - match: '\bMinks\.(?:Mixin|Struct){{boundary}}'
+      scope: keyword.control.rocq
+      push: minks-declaration
+    - include: rocq
+
+  minks-declaration:
+    - match: '\.(?=\s|$)'
+      pop: true
+    - match: '\b(?:extends|exports){{boundary}}'
+      scope: keyword.control.rocq
+    - include: rocq
+
+  rocq:
+    - match: '\(\*'
+      scope: comment.block.rocq
+      push: comment
+    - match: '"'
+      scope: string.quoted.double.rocq
+      push: string
+    - match: |-
+        (?x)\b(?:Arguments|Axiom|Canonical|Check|Class|Coercion|CoFixpoint|
+        CoInductive|Context|Corollary|Defined|Definition|End|Example|Export|
+        Fixpoint|From|Global|Goal|Hypothesis|Import|Inductive|Instance|Lemma|
+        Local|Module|Notation|Parameter|Print|Program|Proof|Proposition|Qed|
+        Record|Require|Section|Theorem|Variable){{boundary}}
+      scope: keyword.control.rocq
+    - match: '\b(?:as|cofix|else|end|exists|fix|forall|fun|if|in|let|match|return|then|where|with){{boundary}}|[∀∃λ]'
+      scope: keyword.control.rocq
+    - match: '\b(?:Prop|Set|SProp|Type){{boundary}}'
+      scope: storage.type.rocq
+    - match: '\b(?:apply|assumption|auto|cbn|destruct|exact|induction|intros?|refine|reflexivity|rewrite|simpl|split|unfold){{boundary}}'
+      scope: support.function.rocq
+    - match: '\b\d+{{boundary}}'
+      scope: constant.numeric.rocq
+    - match: "[\\p{L}_][\\w']*"
+
+  comment:
+    - meta_scope: comment.block.rocq
+    - match: '\(\*'
+      push: comment
+    - match: '\*\)'
+      pop: true
+
+  string:
+    - meta_scope: string.quoted.double.rocq
+    - match: '""'
+      scope: constant.character.escape.rocq
+    - match: '"'
+      pop: true

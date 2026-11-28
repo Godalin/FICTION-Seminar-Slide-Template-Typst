@@ -16,15 +16,29 @@
     image("./logos/FICTION-logo.svg", height:30pt)))
 }
 
+// Keep each email with its author as the centered byline wraps.
+#let author-credit(author) = {
+  let email = author.at("email", default: none)
+  let weight = if author.at("presenter", default: false) { "bold" } else { "regular" }
+  box(baseline: 100%, inset: (x: 10pt, y: 4pt), stack(dir: ttb, spacing: 10pt,
+    align(center, text(size: 23pt, weight: weight, author.name)),
+    ..(if email == none { () } else {
+      (align(center, link("mailto:" + email, text(size: 15pt, fill: luma(85), email))),)
+    }),
+  ))
+}
+
 #let seminar(
   title: "",
   subtitle: none,
+  short-title: none,
   authors: (),
   date: none,
   outline_: true,
   body
 ) = {
 
+  set raw(syntaxes: ("rocq.sublime-syntax",))
   set document(author: authors.map(a => a.name), title: title)
 
   show heading.where(level: 2): []
@@ -47,6 +61,7 @@
 
   show: simple-theme.with(
     aspect-ratio: "4-3",
+    ..(if short-title == none { (:) } else { (header: short-title,) }),
     footer: [FICTION Seminar /
       #date / Zhejiang University],
 
@@ -76,6 +91,8 @@
   // Title row.
   title-slide[
     #v(2fr)
+    #show heading.where(level: 1): set text(size: 38pt)
+    #set par(justify: false)
     = #title
 
     #(if subtitle != none {
@@ -85,14 +102,9 @@
 
     #v(3fr)
 
-    // Author information.
-    #grid(
-      columns: (1fr,) * calc.min(3, authors.len()),
-      gutter: 1em,
-      ..authors.map(author => align(center)[
-        Presenter: *#author.name*
-      ])
-    )
+    #if authors.len() > 0 {
+      align(center, authors.map(author-credit).join([ ]))
+    }
     #date
 
     #v(1fr)
