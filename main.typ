@@ -1,6 +1,7 @@
 // Compile in this directory: typst compile main.typ minks.pdf
 // The local FICTION Seminar template and logos come from the PTree seminar.
 #import "template.typ": *
+#import "@preview/touying:0.7.4": touying-set-config
 #import "@preview/fletcher:0.5.8": diagram, node, edge
 
 #let purple = rgb("#58318c")
@@ -61,11 +62,14 @@
 
 #show: seminar.with(
   title: [Minks: (De)Composing Dependent Mathematical Structures in Rocq],
-  short-title: [Minks],
   authors: (
     (name: "Linyu Yang", email: "linyu.yang@zju.edu.cn", presenter: true),
   ),
   date: [December 2026], outline_: false)
+
+#show: touying-set-config.with((new-section-slide-fn: none,))
+
+= Introduction
 
 == From SetC to Monoid
 
@@ -76,6 +80,8 @@
   size: 24pt, inset: 7pt)
 #v(14pt)
 #align(center)[Which multiplication do associativity and the unit laws share?]
+
+= Background and Related Work
 
 == Hierarchies in Rocq
 
@@ -89,7 +95,57 @@
 #v(12pt)
 #entry([Canonical], [Infer a structure from a projection.])
 #v(22pt)
-#text(size: 16pt)[#link("https://doi.org/10.4230/LIPIcs.FSCD.2020.34")[Hierarchy Builder (FSCD 2020)] generates packed hierarchies from mixins and factories.]
+#text(size: 16pt)[Hierarchy Builder generates packed hierarchies from mixins and factories. @cohenHierarchyBuilderAlgebraic2020]
+]
+
+== Comparing structure-management tools
+
+#[
+#set text(size: 19pt, lang: "en")
+#set par(justify: false)
+#show regex("[✓△×—]"): set text(font: "DejaVu Sans")
+#show link: set text(fill: purple)
+#table(
+  columns: (2.9fr, .55fr, .55fr, .55fr, .6fr, .65fr, .8fr),
+  align: (left, center, center, center, center, center, center),
+  inset: (x: 4pt, y: 8pt),
+  stroke: none,
+  fill: (x, y) => if y == 0 { pale },
+  table.header([*Capability*], [*HB*], [*PF*], [*AC*], [*TPC*], [*MMT*], [*Minks*]),
+  [Multi-role reuse],                       [×], [✓], [△], [✓], [✓], [✓],
+  [Fine-grained, role-preserving sharing], [△], [△], [△], [△], [△], [✓],
+  [Flexible relative decomposition],       [△], [✓], [△], [—], [—], [✓],
+  [Composable relative interfaces],        [△], [✓], [△], [—], [—], [✓],
+  [Automatic reassembly],                  [△], [△], [△], [—], [—], [✓],
+  [Automatic structural conversions],      [✓], [×], [×], [—], [—], [✓],
+  table.hline(stroke: .6pt + purple),
+)
+#v(5pt)
+#text(size: 17pt)[
+  ✓ Direct support #h(1fr) △ Manual adaptation #h(1fr)
+  × Documented restriction #h(1fr) — N/A at this model level
+]
+#v(5pt)
+#set text(size: 16pt)
+#grid(columns: (auto, 1fr), column-gutter: 9pt, row-gutter: 8pt,
+  [*HB*], [Hierarchy Builder generates packed hierarchies in Rocq. @cohenHierarchyBuilderAlgebraic2020],
+  [*PF*], [PackageFormer varies which fields become parameters (prototype). @alhassyDoItYourselfModuleSystems2021 @al-hassyLanguageFeatureUnbundle2019],
+  [*AC*], [Agda Context expresses dependencies in a parameter context. @alhassyDoItYourselfModuleSystems2021],
+  [*TPC*], [Theory Presentation Combinators combine theories over a shared base (MathScheme). @caretteTheoryPresentationCombinators2012 @caretteBuildingDiamondsTheories2019],
+  [*MMT*], [Diagram combinators act on theories and their morphisms. @ScalableModuleSystem2013 @rabeDiagramCombinatorsMMT2019],
+)
+#text(size: 14pt, fill: gray)[Provisional assessments from the short paper.]
+]
+
+= Design and Implementation
+
+== Every feature from one core
+
+// Vector figure from minks-itp-paper/body/figs/algebraic-component-model.tex.
+#v(-20pt)
+#block(height: 1fr, width: 100%)[
+  #image("algebraic-component-model.pdf", width: 100%, height: 100%, fit: "contain",
+    alt: "The ring hierarchy shares component keys for multiplication and introduces fresh keys for addition. Relative interfaces fix selected components and package the rest. IsRingOps fixes both operations; HasCommRing is illustrative.")
 ]
 
 == A law for one chosen operation
@@ -118,6 +174,18 @@ hasOne  : HasPoint A
 Both select an element of $A$. A unit law must name the right one.
 ]
 
+== Composing two structures over the same magma
+
+#code[```rocq
+Minks.Struct Monoid
+  extends Semigroup, UMagma
+  exports HasMonoid [carrier],
+          IsMonoid [Magma],
+          IsMonoidWithPoint [hasPoint, Magma].
+```]
+#v(16pt)
+#align(center)[Both parents contribute laws about the same multiplication.]
+
 == What an export fixes
 
 #[
@@ -132,6 +200,19 @@ Both select an element of $A$. A unit law must name the right one.
 One Rocq class per row. Minks can reuse its remaining components.
 ]
 
+== From a declaration to Rocq
+
+#[
+#set text(size: 23pt)
+#entry([Mixin], [A Rocq class for a component and its dependencies.])
+#v(14pt)
+#entry([Struct], [A packed record with projections to its components and views of its parents.])
+#v(14pt)
+#entry([Export], [A class for the remaining components over a chosen base.])
+#v(16pt)
+#align(center)[Rocq-Elpi generates these declarations. The Rocq kernel checks them.]
+]
+
 == Using a relative interface
 
 #[
@@ -144,6 +225,8 @@ Definition completed : Group := GroupOfIsGroup M _.
 #v(18pt)
 #key[`_`] asks for `IsGroup M`. Its inverse comes from `I`.
 ]
+
+= Applications
 
 == From SetC to Field
 
@@ -213,7 +296,7 @@ Example one_plus_one
 
 #[
 #set text(size: 24pt)
-// Vector figure from minks-itp-paper/figs/monoidal-hierarchy.tex.
+// Vector figure from minks-itp-paper/body/figs/monoidal-hierarchy.tex.
 #v(-20pt)
 #block(height: 1fr, width: 100%)[
   #image("monoidal-hierarchy.pdf", width: 100%, height: 100%, fit: "contain",
@@ -252,15 +335,27 @@ The inferred `HasMonoidal C` uses the original tensor, associator and unitors.
 #citepath("tests/category/MonoidalExports.v",[Five component checks by eq_refl])
 ]
 
-== Implementation and open questions
+= Conclusion and Discussion
+
+== What the case studies show
 
 #[
 #set text(size: 24pt)
 #entry([In Cats], [51 mixins and 32 structures across 47 theory files.])
 #v(17pt)
-#entry([Kernel check], [Rocq checks each generated class, record and view.])
+#entry([Shared roles], [A ring keeps addition and multiplication distinct. The monoidal parents share one tensor.])
 #v(17pt)
 #entry([Open], [Prove that elaboration preserves component sharing.])
 #v(22pt)
 #text(size:15pt)[#link("https://github.com/Godalin/minks-itp-paper/issues/1")[Paper outline] · #citepath("minks/doc/formal-semantics.pdf",[Formal specification]) · #citepath(mon+"Monoidal.v",[Cats at cf756763])]
+]
+
+== References
+
+#[
+#set text(size: 16pt, lang: "en")
+#set par(justify: false, leading: .35em)
+#set block(spacing: 5pt)
+  // Snapshots from minks-itp-paper/body, refreshed manually.
+#bibliography(("bib/Rocq.bib", "bib/Manual.bib"), title: none, style: "ieee")
 ]
