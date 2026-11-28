@@ -1,6 +1,7 @@
 // Compile in this directory: typst compile main.typ minks.pdf
 // The local FICTION Seminar template and logos come from the PTree seminar.
 #import "template.typ": *
+#import "component-features.typ": annotated-model
 #import "@preview/touying:0.7.4": touying-set-config
 #import "@preview/fletcher:0.5.8": diagram, node, edge
 
@@ -147,6 +148,49 @@
   #image("algebraic-component-model.pdf", width: 100%, height: 100%, fit: "contain",
     alt: "The ring hierarchy shares component keys for multiplication and introduces fresh keys for addition. Relative interfaces fix selected components and package the rest. IsRingOps fixes both operations; HasCommRing is illustrative.")
 ]
+
+== Structure composition
+
+#annotated-model(("rng", "monoid", "ring", "semigroup", "abgroup", "ab-export", "distrib"), (
+  "M117 161 C117 145 72 152 72 137",
+  "M23 367 V172 Q23 154 33 146 Q39 141 40 137",
+  "M123 438 V252 C123 232 151 227 151 210 V197",
+  "M241 80 Q226 80 226 96 V167 Q226 178 214 178 H185",
+  (d: "M73 260 Q75 246 90 232 M112 205 L116 197", dash: "5 4"),
+), "A multiplicative Semigroup, the additive components of HasAbGroup, and distributivity form Rng. Rng and Monoid then form Ring over their shared multiplicative semigroup.")
+
+== Hierarchy construction
+
+#annotated-model(("hierarchy",), (),
+  "The left column shows the algebraic hierarchy. Solid arrows follow declared parents. The dashed edge reuses the additive group through its exported interface.")
+
+== Structural conversions
+
+#annotated-model(("ring", "rng", "monoid", "semigroup", "magma"), (
+  "M73 137 C73 152 117 143 117 160",
+  "M40 137 Q40 144 33 151 Q23 159 23 172 V366",
+  "M100 128 Q105 142 119 142 H217 Q228 142 228 153 V527 Q228 537 218 537 H175",
+  "M228 455 H164",
+), "Ring coerces to each of its nine ancestors. Four targets already appear at left; the inset shows the five omitted from the overview.",
+  other-ancestors: ("UMagma", "PointedMagma", "PointedSetC", "SetC", "TypeCarrier"))
+
+== Relative decomposition
+
+#annotated-model(("ring", "mul", "add", "ops", "decompose"), (
+  "M523 175 H549",
+), "Fix multiplication and addition in Ring. The remaining components form IsRingOps.")
+
+== Reassembly with the ring’s own operations
+
+#annotated-model(("ring", "mul", "add", "ops", "decompose", "reassemble"), (
+  "M523 175 H549", "M549 194 H524",
+), "Every ring supplies IsRingOps for its own multiplication and addition. Reassembling that witness over those same operations recovers the ring.")
+
+== Reassembly of the additive group
+
+#annotated-model(("ops", "add", "add-comm", "add-assoc", "zero", "add-unit", "neg", "ab-view"), (
+  "M549 194 H524", "M524 290 H549",
+), "Over the same setoid, take the fixed addition and project its commutativity, associativity, zero, unit laws and inverse from IsRingOps. Instance search assembles these six components into HasAbGroup.")
 
 == A law for one chosen operation
 
