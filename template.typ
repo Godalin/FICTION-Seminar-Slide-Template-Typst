@@ -63,7 +63,7 @@
     // Preserve Touying's original title/body structure and title typography;
     // only begin the page content below the fixed logo.
     config-page(margin: (
-      top: 4.3em,
+      top: 2.3em,
       right: 2em,
       bottom: 2em,
       left: 2em,
