@@ -1,9 +1,9 @@
 // main theme
-#import "@preview/touying:0.6.1": *
+#import "@preview/touying:0.7.4": *
 #import themes.simple: *
 
 // theorems
-#import "@preview/theorion:0.3.2": *
+#import "@preview/theorion:0.6.0": *
 #import cosmos.fancy: *
 
 // the logo
