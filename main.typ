@@ -59,9 +59,13 @@
     node-inset: inset, node-shape: rect, ..nodes, ..edges))
 }
 
-#show: seminar.with(title: [Minks],
-  subtitle: [Composing and decomposing dependent\ mathematical structures in Rocq],
-  authors: ((name: "Linyu Yang",),), date: [December 2026], outline_: false)
+#show: seminar.with(
+  title: [Minks: (De)Composing Dependent Mathematical Structures in Rocq],
+  short-title: [Minks],
+  authors: (
+    (name: "Linyu Yang", email: "linyu.yang@zju.edu.cn", presenter: true),
+  ),
+  date: [December 2026], outline_: false)
 
 == From SetC to Monoid
 
@@ -92,7 +96,7 @@
 
 #[
 #set text(size: 23pt)
-#code[```
+#code[```rocq
 Minks.Mixin IsSemigroup (A : Type)
   extends HasMagma A
   := { mul_assoc : ∀ x y z,
@@ -106,7 +110,7 @@ Minks.Mixin IsSemigroup (A : Type)
 
 #[
 #set text(size: 23pt)
-#code[```
+#code[```rocq
 hasZero : HasPoint A
 hasOne  : HasPoint A
 ```]
@@ -132,7 +136,7 @@ One Rocq class per row. Minks can reuse its remaining components.
 
 #[
 #set text(size: 23pt)
-#code[```
+#code[```rocq
 Context (M : Monoid) `{I : !HasInverse M}.
 
 Definition completed : Group := GroupOfIsGroup M _.
@@ -158,7 +162,7 @@ Definition completed : Group := GroupOfIsGroup M _.
 
 #[
 #set text(size: 23pt)
-#code[```
+#code[```rocq
 Minks.Struct Rng
   extends Semigroup
   with  hasMagma as hasMul,
@@ -175,7 +179,7 @@ Minks.Struct Rng
 
 #[
 #set text(size: 23pt)
-#code[```
+#code[```rocq
 Minks.Struct Field
   extends CommRing
   with hasFieldInverse : HasFieldInverse
@@ -197,7 +201,7 @@ Minks.Struct Field
 #v(10pt)
 #entry([Multiplication], [AND])
 #v(18pt)
-#code[```
+#code[```rocq
 Example one_plus_one
   : 1[F2] +[F2] 1[F2] = 0[F2] := eq_refl.
 ```]
@@ -221,7 +225,7 @@ Example one_plus_one
 
 #[
 #set text(size: 24pt)
-#code[```
+#code[```rocq
 Minks.Struct MonoidalCat
   extends SemigroupalCat, PremonoidalCat
   exports HasMonoidal [carrier].
@@ -238,7 +242,7 @@ Both joins inherit their data. Only the parent lists and exports are needed.
 
 #[
 #set text(size: 24pt)
-#code[```
+#code[```rocq
 Context (C : Cat) `{S : !HasSymMonoidal C}.
 Definition monoids : Cat := MonoidCat C.
 ```]
