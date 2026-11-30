@@ -251,6 +251,8 @@ Minks.Struct AbGroup
 
 == Rng and CommRing
 
+#[
+#set par(leading: 5pt)
 #code[```rocq
 Minks.Struct Rng
   extends Semigroup
@@ -260,11 +262,17 @@ Minks.Struct Rng
         isDistrib : IsDistributive
           [carrier, hasEquiv, hasAdd, hasMul].
 ```]
-#v(8pt)
 #code[```rocq
 Minks.Struct CommRing
   extends Ring, CommRng.
 ```]
+#code[```rocq
+Minks.Struct Ring
+  extends Rng, Monoid
+  with  hasPoint as hasOne
+  exports IsRingOps [hasMul, hasAdd].
+```]
+]
 
 == Real-World Case Study: Rocq-Cats
 
