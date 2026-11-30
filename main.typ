@@ -3,6 +3,7 @@
 #import "template.typ": *
 #import "figs/component-features.typ" as model
 #import "figs/algebra.typ" as algebra
+#import "figs/lattice.typ" as lattice
 #import "@preview/touying:0.7.4": touying-set-config
 
 #let purple = rgb("#58318c")
@@ -273,6 +274,10 @@ Minks.Struct Ring
   exports IsRingOps [hasMul, hasAdd].
 ```]
 ]
+
+== The Lattice Hierarchy
+
+#lattice.hierarchy(purple, pale)
 
 == Real-World Case Study: Rocq-Cats
 
