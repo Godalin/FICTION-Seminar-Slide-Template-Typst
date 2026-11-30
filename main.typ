@@ -1,9 +1,9 @@
 // Compile in this directory: typst compile main.typ minks.pdf
 // The local FICTION Seminar template and logos come from the PTree seminar.
 #import "template.typ": *
-#import "component-features.typ": annotated-model
+#import "figs/component-features.typ" as model
+#import "figs/algebra.typ" as algebra
 #import "@preview/touying:0.7.4": touying-set-config
-#import "@preview/fletcher:0.5.8": diagram, node, edge
 
 #let purple = rgb("#58318c")
 #let pale = rgb("#f3eef9")
@@ -11,54 +11,16 @@
 #let key(x) = text(fill: purple, weight: "bold", x)
 #let panel(x) = block(width: 100%, inset: 12pt, radius: 5pt,
   fill: pale, stroke: .8pt + purple, x)
-#let repo = "https://github.com/Godalin/rocq-cats/blob/cf756763/"
-#let citepath(path, label) = text(size: 13pt, fill: gray,
-  link(repo + path, label))
-#let alg = "minks/examples/Algebra.v"
-#let mon = "theories/Cat/Monoidal/"
-#let fig(..items) = align(center, diagram(
-  spacing: (2.2em, 1.05em), node-stroke: .8pt + purple,
-  node-fill: pale, node-inset: 6pt, node-shape: rect,
-  ..items.pos(),
-))
-#let n(x,y,name) = node((x,y), text(size: 19pt, weight: "bold", name), corner-radius: 4pt)
-#let arr(a,b) = edge(a,b,"-|>")
 #let code(x) = panel(text(size: 21pt, x))
 #let entry(label, content) = grid(columns: (27%, 1fr), gutter: 14pt,
   key(label), content)
 
-// Declared parent edges from the algebra example, restricted to the nodes
-// on each slide. The additive export is drawn separately as a dotted edge.
-#let algebra-parents = (
-  ("SetC", "Magma"), ("SetC", "PointedSetC"),
-  ("Magma", "Semigroup"), ("Magma", "PointedMagma"),
-  ("PointedSetC", "PointedMagma"), ("PointedMagma", "UMagma"),
-  ("Semigroup", "Monoid"), ("UMagma", "Monoid"),
-  ("Monoid", "Group"), ("Magma", "CommMagma"),
-  ("Group", "AbGroup"), ("CommMagma", "AbGroup"),
-  ("Semigroup", "Rng"), ("Rng", "CommRng"), ("CommMagma", "CommRng"),
-  ("Rng", "Ring"), ("Monoid", "Ring"),
-  ("Ring", "CommRing"), ("CommRng", "CommRing"), ("CommRing", "Field"),
-)
-#let algebra(positions, size: 20pt, inset: 5pt) = {
-  let pos(name) = {
-    let (x, y) = positions.at(name)
-    (x * 1pt, -y * 1pt)
-  }
-  let nodes = positions.pairs().map(((name, _)) => node(pos(name),
-    text(size: size, weight: "bold", name), name: label(name), corner-radius: 4pt))
-  let edges = algebra-parents.filter(((a,b)) => a in positions and b in positions)
-    .map(((a,b)) => arr(label(a), label(b)))
-  if "Rng" in positions {
-    nodes.push(node((10pt, 15pt), align(left, text(size: 15pt)[
-      Solid: declared parent\
-      #text(fill: purple)[Dotted: additive export `HasAbGroup`]
-    ]), stroke: none, fill: none))
-    edges.push(edge(<AbGroup>, <Rng>, "-|>",
-      stroke: (paint: purple, thickness: 1.6pt, dash: "dotted")))
-  }
-  align(center, diagram(node-stroke: .8pt + purple, node-fill: pale,
-    node-inset: inset, node-shape: rect, ..nodes, ..edges))
+#let motivation(formula, question) = {
+  v(1fr)
+  align(center, text(size: 29pt, fill: purple, formula))
+  v(15pt)
+  align(center, text(size: 28pt, question))
+  v(1fr)
 }
 
 #show: seminar.with(
@@ -72,34 +34,75 @@
 
 = Introduction
 
-== From SetC to Monoid
-
-#algebra(
-  (SetC: (240, 245), Magma: (145, 185), PointedSetC: (335, 185),
-   PointedMagma: (335, 124), Semigroup: (145, 64), UMagma: (335, 64),
-   Monoid: (240, 0)),
-  size: 24pt, inset: 7pt)
-#v(14pt)
-#align(center)[Which multiplication do associativity and the unit laws share?]
-
-= Background and Related Work
-
-== Hierarchies in Rocq
+== Maintaining Mathematical Hierarchies
 
 #[
 #set text(size: 23pt)
-#entry([Record], [Package operations and laws.])
-#v(12pt)
-#entry([Type class], [Find a witness in context.])
-#v(12pt)
-#entry([Coercion], [Use a group as a monoid.])
-#v(12pt)
-#entry([Canonical], [Infer a structure from a projection.])
-#v(22pt)
-#text(size: 16pt)[Hierarchy Builder generates packed hierarchies from mixins and factories. @cohenHierarchyBuilderAlgebraic2020]
+#set par(justify: false)
+#v(1fr)
+#entry([Why It Matters], [A hierarchy lets us prove a theorem once and reuse it in every structure that supplies its assumptions.])
+#v(24pt)
+#entry([Why It Is Hard], [As a library evolves, we must track which operations its structures share and keep the laws and conversions that depend on them consistent.])
+#v(1fr)
 ]
 
-== Comparing structure-management tools
+== Multi-Role Reuse
+
+#motivation(
+  $ underbrace("Rng"(a, m), "addition and multiplication")
+    + underbrace("Monoid"(m), "same multiplication") ==> "Ring" $,
+  [How can the two parents share multiplication \
+   while keeping addition distinct?],
+)
+
+== Fine-Grained, Role-Preserving Sharing
+
+#motivation(
+  $ "CommRing" &--> "Ring" --> "Rng" \
+    "CommRing" &--> "CommRng" --> "Rng" $,
+  [Do both paths recover the same addition \
+   and the same multiplication?],
+)
+
+== Automatic Structural Conversions
+
+#motivation(
+  $ R : "Ring" quad ==> quad R : "Magma" $,
+  [Can a theorem about multiplication \
+   accept the ring directly?],
+)
+
+== Flexible Relative Decomposition
+
+#motivation(
+  $ "Ring" arrow.r.bar underbrace((m, a), "fixed operations"), quad underbrace("IsRingOps"(m, a), "remaining data and laws") $,
+  [With multiplication and addition fixed, \
+   what else makes a ring?],
+)
+
+== Automatic Reassembly
+
+#motivation(
+  $ m + a + underbrace("IsRingOps"(m, a), "remaining data and laws") ==> "Ring" $,
+  [Can we recover the ring \
+   without filling its fields again?],
+)
+
+== Composable Relative Interfaces
+
+#motivation(
+  $ underbrace(a, "fixed addition") + "IsRingOps"(m, a) ==> "HasAbGroup"(A, approx) $,
+  [Can the ring witness supply an abelian group \
+   for this very addition?],
+)
+
+== From SetC to Monoid
+
+#algebra.to-monoid(purple, pale)
+
+= Background and Related Work
+
+== Comparing Structure-Management Tools
 
 #[
 #set text(size: 19pt, lang: "en")
@@ -113,12 +116,12 @@
   stroke: none,
   fill: (x, y) => if y == 0 { pale },
   table.header([*Capability*], [*HB*], [*PF*], [*AC*], [*TPC*], [*MMT*], [*Minks*]),
-  [Multi-role reuse],                       [×], [✓], [△], [✓], [✓], [✓],
-  [Fine-grained, role-preserving sharing], [△], [△], [△], [△], [△], [✓],
-  [Flexible relative decomposition],       [△], [✓], [△], [—], [—], [✓],
-  [Composable relative interfaces],        [△], [✓], [△], [—], [—], [✓],
-  [Automatic reassembly],                  [△], [△], [△], [—], [—], [✓],
-  [Automatic structural conversions],      [✓], [×], [×], [—], [—], [✓],
+  [Multi-Role Reuse],                       [×], [✓], [△], [✓], [✓], [✓],
+  [Fine-Grained, Role-Preserving Sharing], [△], [△], [△], [△], [△], [✓],
+  [Automatic Structural Conversions],      [✓], [×], [×], [—], [—], [✓],
+  [Flexible Relative Decomposition],       [△], [✓], [△], [—], [—], [✓],
+  [Automatic Reassembly],                  [△], [△], [△], [—], [—], [✓],
+  [Composable Relative Interfaces],        [△], [✓], [△], [—], [—], [✓],
   table.hline(stroke: .6pt + purple),
 )
 #v(5pt)
@@ -140,86 +143,86 @@
 
 = Design and Implementation
 
-== Every feature from one core
+== From Inheritance to Component Identity
+
+#[
+#set text(size: 22pt)
+#set par(justify: false)
+#align(center, text(size: 27pt)[
+  $ underbrace((A, +, 0), "additive monoid") arrow.l "Ring" arrow.r
+    underbrace((A, times, 1), "multiplicative monoid") $
+])
+#v(16pt)
+#let down = grid.cell(colspan: 2, align: center, text(size: 26pt, fill: purple)[$⇓$])
+#grid(columns: (27%, 1fr), column-gutter: 14pt, row-gutter: 14pt,
+  align: (center + horizon, left + horizon),
+  key([Single Inheritance]), [A ring has two monoid views. Single inheritance gives it only one parent. We must encode the other view by hand, making the two roles asymmetric.],
+  down,
+  key([HB Mixins]), [HB adds new components as mixins. Adding the same mixin twice on one carrier requires extra encoding.],
+  down,
+  key([Minks Keys]), [Two keys, `hasAdd` and `hasMul`, identify two instances of `HasMagma`. Each law refers to the instance it needs.],
+)
+]
+
+== Every Feature from One Core
 
 // Vector figure from minks-itp-paper/body/figs/algebraic-component-model.tex.
 #v(-20pt)
 #block(height: 1fr, width: 100%)[
-  #image("algebraic-component-model.pdf", width: 100%, height: 100%, fit: "contain",
+  #image("figs/algebraic-component-model.pdf", width: 100%, height: 100%, fit: "contain",
     alt: "The ring hierarchy shares component keys for multiplication and introduces fresh keys for addition. Relative interfaces fix selected components and package the rest. IsRingOps fixes both operations; HasCommRing is illustrative.")
 ]
 
-== Structure composition
+== Structure Composition
 
-#annotated-model(("rng", "monoid", "ring", "semigroup", "abgroup", "ab-export", "distrib"), (
-  "M117 161 C117 145 72 152 72 137",
-  "M23 367 V172 Q23 154 33 146 Q39 141 40 137",
-  "M123 438 V252 C123 232 151 227 151 210 V197",
-  "M241 80 Q226 80 226 96 V167 Q226 178 214 178 H185",
-  (d: "M73 260 Q75 246 90 232 M112 205 L116 197", dash: "5 4"),
-), "A multiplicative Semigroup, the additive components of HasAbGroup, and distributivity form Rng. Rng and Monoid then form Ring over their shared multiplicative semigroup.")
+#model.composition()
 
-== Hierarchy construction
+== Hierarchy Construction
 
-#annotated-model(("hierarchy",), (),
-  "The left column shows the algebraic hierarchy. Solid arrows follow declared parents. The dashed edge reuses the additive group through its exported interface.")
+#model.hierarchy()
 
-== Structural conversions
+== Structural Conversions
 
-#annotated-model(("ring", "rng", "monoid", "semigroup", "magma"), (
-  "M73 137 C73 152 117 143 117 160",
-  "M40 137 Q40 144 33 151 Q23 159 23 172 V366",
-  "M100 128 Q105 142 119 142 H217 Q228 142 228 153 V527 Q228 537 218 537 H175",
-  "M228 455 H164",
-), "Ring coerces to each of its nine ancestors. Four targets already appear at left; the inset shows the five omitted from the overview.",
-  other-ancestors: ("UMagma", "PointedMagma", "PointedSetC", "SetC", "TypeCarrier"))
+#model.conversions()
 
-== Relative decomposition
+== Relative Decomposition
 
-#annotated-model(("ring", "mul", "add", "ops", "decompose"), (
-  "M523 175 H549",
-), "Fix multiplication and addition in Ring. The remaining components form IsRingOps.")
+#model.decomposition()
 
-== Reassembly with the ring’s own operations
+== Reassembly with the Ring’s Own Operations
 
-#annotated-model(("ring", "mul", "add", "ops", "decompose", "reassemble"), (
-  "M523 175 H549", "M549 194 H524",
-), "Every ring supplies IsRingOps for its own multiplication and addition. Reassembling that witness over those same operations recovers the ring.")
+#model.ring-reassembly()
 
-== Reassembly of the additive group
+== Reassembly of the Additive Group
 
-#annotated-model(("ops", "add", "add-comm", "add-assoc", "zero", "add-unit", "neg", "ab-view"), (
-  "M549 194 H524", "M524 290 H549",
-), "Over the same setoid, take the fixed addition and project its commutativity, associativity, zero, unit laws and inverse from IsRingOps. Instance search assembles these six components into HasAbGroup.")
+#model.additive-reassembly()
 
-== A law for one chosen operation
+= Applications
+
+== The Full Hierarchy from SetC to Field
 
 #[
 #set text(size: 23pt)
+#algebra.to-field(purple, pale)
+]
+
+== Semigroup, UMagma, and Monoid
+
+#[
+#set par(leading: 5pt)
 #code[```rocq
 Minks.Mixin IsSemigroup (A : Type)
   extends HasMagma A
-  := { mul_assoc : ∀ x y z,
-         (x * y) * z ≈ x * (y * z) }.
+  := { mul_assoc : ∀ x y z, (x * y) * z ≈ x * (y * z) }.
+
+Minks.Struct Semigroup
+  extends Magma
+  with  isSemigroup : IsSemigroup.
+
+Minks.Struct UMagma
+  extends PointedMagma
+  with  isUnitAt : IsUnitAt.
 ```]
-#v(18pt)
-#key[extends] selects the multiplication and its equality.
-]
-
-== Same type, different keys
-
-#[
-#set text(size: 23pt)
-#code[```rocq
-hasZero : HasPoint A
-hasOne  : HasPoint A
-```]
-#v(18pt)
-Both select an element of $A$. A unit law must name the right one.
-]
-
-== Composing two structures over the same magma
-
 #code[```rocq
 Minks.Struct Monoid
   extends Semigroup, UMagma
@@ -227,171 +230,111 @@ Minks.Struct Monoid
           IsMonoid [Magma],
           IsMonoidWithPoint [hasPoint, Magma].
 ```]
-#v(16pt)
-#align(center)[Both parents contribute laws about the same multiplication.]
-
-== What an export fixes
-
-#[
-#set text(size: 23pt)
-#table(columns: (1.4fr,1fr,1.65fr), inset:9pt,stroke:.6pt+purple,
-  fill:(x,y)=>if y==0 { pale },
-  [*Monoid export*],[*Given*],[*Still needed*],
-  [`HasMonoid`],[$A$],[$≈$, $·$, associativity, unit, unit laws],
-  [`IsMonoid`],[Magma],[Associativity, unit, unit laws],
-  [`IsMonoidWithPoint`],[Magma, point],[Associativity, unit laws])
-#v(18pt)
-One Rocq class per row. Minks can reuse its remaining components.
 ]
 
-== From a declaration to Rocq
+== Group and AbGroup
 
-#[
-#set text(size: 23pt)
-#entry([Mixin], [A Rocq class for a component and its dependencies.])
-#v(14pt)
-#entry([Struct], [A packed record with projections to its components and views of its parents.])
-#v(14pt)
-#entry([Export], [A class for the remaining components over a chosen base.])
-#v(16pt)
-#align(center)[Rocq-Elpi generates these declarations. The Rocq kernel checks them.]
-]
-
-== Using a relative interface
-
-#[
-#set text(size: 23pt)
 #code[```rocq
-Context (M : Monoid) `{I : !HasInverse M}.
-
-Definition completed : Group := GroupOfIsGroup M _.
+Minks.Struct Group
+  extends Monoid
+  with  hasInverse : HasInverse
+  exports HasGroup [carrier],
+          IsGroup [Monoid].
 ```]
-#v(18pt)
-#key[`_`] asks for `IsGroup M`. Its inverse comes from `I`.
-]
+#v(8pt)
+#code[```rocq
+Minks.Struct AbGroup
+  extends CommMagma, Group
+  exports HasAbGroup [hasEquiv],
+          IsAbGroupAt [hasMagma, hasPoint].
+```]
 
-= Applications
+== Rng and CommRing
 
-== From SetC to Field
-
-#[
-#set text(size: 23pt)
-#algebra((
-  SetC: (210, 326), Magma: (114, 291), PointedSetC: (302, 291),
-  PointedMagma: (297, 255), Semigroup: (150, 221), UMagma: (305, 220),
-  Monoid: (300, 184), Group: (265, 147), CommMagma: (0, 147),
-  AbGroup: (241, 111), Rng: (150, 77), CommRng: (0, 43),
-  Ring: (428, 43), CommRing: (238, 10), Field: (238, -24),
-), size: 18pt, inset: 3.3pt)
-]
-
-== A rng uses the abelian group for addition
-
-#[
-#set text(size: 23pt)
 #code[```rocq
 Minks.Struct Rng
   extends Semigroup
   with  hasMagma as hasMul,
         [hasAdd, isAddComm, isAddAssoc, hasZero,
-         isAddUnit, hasNeg] : HasAbGroup,
+          isAddUnit, hasNeg] : HasAbGroup,
         isDistrib : IsDistributive
           [carrier, hasEquiv, hasAdd, hasMul].
 ```]
-#v(15pt)
-#align(center)[Multiplication is inherited. Addition comes from the abelian group.]
-]
-
-== From a commutative ring to a field
-
-#[
-#set text(size: 23pt)
+#v(8pt)
 #code[```rocq
-Minks.Struct Field
-  extends CommRing
-  with hasFieldInverse : HasFieldInverse
-         [carrier, hasZero, hasOne, hasEquiv, hasMul].
+Minks.Struct CommRing
+  extends Ring, CommRng.
 ```]
-#v(18pt)
-#align(center)[$0 ≉ 1$ #h(1.8em) $("nz" : x ≉ 0) ==> x · "recip"(x, "nz") ≈ 1$]
-#v(9pt)
-#align(center)[The reciprocal takes a witness `nz` that $x ≉ 0$.]
-]
 
-== The field with two elements
-
-#[
-#set text(size: 24pt)
-#entry([Carrier], [Booleans])
-#v(10pt)
-#entry([Addition], [XOR])
-#v(10pt)
-#entry([Multiplication], [AND])
-#v(18pt)
-#code[```rocq
-Example one_plus_one
-  : 1[F2] +[F2] 1[F2] = 0[F2] := eq_refl.
-```]
-#v(6pt)
-#citepath(alg,[ModTwo.F2 · executable example])
-]
-
-== Two paths to a symmetric monoidal category
+== Real-World Case Study: Rocq-Cats
 
 #[
 #set text(size: 24pt)
 // Vector figure from minks-itp-paper/body/figs/monoidal-hierarchy.tex.
 #v(-20pt)
 #block(height: 1fr, width: 100%)[
-  #image("monoidal-hierarchy.pdf", width: 100%, height: 100%, fit: "contain",
+  #image("figs/monoidal-hierarchy.pdf", width: 100%, height: 100%, fit: "contain",
     alt: "Bundled monoidal categories, their component dependencies, and the three overlapping interfaces exported over a fixed category.")
 ]
 ]
 
-== What the two joins generate
+== From MagmoidalCat to MonoidalCat
 
 #[
-#set text(size: 24pt)
+#set par(leading: 5pt)
 #code[```rocq
+Minks.Struct MagmoidalCat
+  extends BinoidalCat
+  with  interchange as isMagmoidal : IsMagmoidal.
+
+Minks.Struct SemigroupalCat
+  extends MagmoidalCat
+  with  associator : HasTensorAssoc.
+
+Minks.Struct PremonoidalCat
+  extends BinoidalCat
+  with  associator : HasTensorAssoc,
+        unitors : HasTensorUnitors,
+        isPremonoidal : IsPremonoidal.
+
 Minks.Struct MonoidalCat
   extends SemigroupalCat, PremonoidalCat
   exports HasMonoidal [carrier].
-
-Minks.Struct SymMonoidalCat
-  extends MonoidalCat, SymPremonoidalCat
-  exports HasSymMonoidal [carrier].
 ```]
-#v(12pt)
-Both joins inherit their data. Only the parent lists and exports are needed.
-]
-
-== Monoid objects use the monoidal part
-
-#[
-#set text(size: 24pt)
-#code[```rocq
-Context (C : Cat) `{S : !HasSymMonoidal C}.
-Definition monoids : Cat := MonoidCat C.
-```]
-#v(16pt)
-The inferred `HasMonoidal C` uses the original tensor, associator and unitors.
-#v(10pt)
-#citepath("tests/category/MonoidalExports.v",[Five component checks by eq_refl])
 ]
 
 = Conclusion and Discussion
 
-== What the case studies show
+== Summary
 
 #[
-#set text(size: 24pt)
-#entry([In Cats], [51 mixins and 32 structures across 47 theory files.])
-#v(17pt)
-#entry([Shared roles], [A ring keeps addition and multiplication distinct. The monoidal parents share one tensor.])
-#v(17pt)
-#entry([Open], [Prove that elaboration preserves component sharing.])
-#v(22pt)
-#text(size:15pt)[#link("https://github.com/Godalin/minks-itp-paper/issues/1")[Paper outline] · #citepath("minks/doc/formal-semantics.pdf",[Formal specification]) · #citepath(mon+"Monoidal.v",[Cats at cf756763])]
+#set text(size: 22pt)
+#set par(justify: false)
+#key[One Component Model, Six Capabilities]
+#[
+#set text(size: 19pt)
+#grid(columns: (0.96fr, 1.04fr), column-gutter: 12pt, row-gutter: 10pt,
+  [Multi-Role Reuse], [Fine-Grained, Role-Preserving Sharing],
+  [Automatic Structural Conversions], [Flexible Relative Decomposition],
+  [Automatic Reassembly], [Composable Relative Interfaces],
+)
+]
+#v(14pt)
+#key[Rocq-Cats]
+
+// Integrated Cats (typeprop, 1956fe19). Count declarations under theories/.
+Across 619 theory files, 47 use Minks to declare *51 mixins* and
+*32 packed structures*.
+#v(14pt)
+#key[Future Work]
+
+#[
+#set text(size: 19pt)
+#set list(spacing: 10pt)
+- Formally prove confluence and correctness of the translation to Rocq.
+- Infer each new structure’s place in the hierarchy and automatically register the most appropriate coercions.
+- Support non-forgetful conversions with `Derive`.
+]
 ]
 
 == References
