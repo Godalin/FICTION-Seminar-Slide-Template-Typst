@@ -319,22 +319,24 @@ Minks.Struct MonoidalCat
   [Automatic Reassembly], [Composable Relative Interfaces],
 )
 ]
-#v(14pt)
-#key[Rocq-Cats]
+#v(8pt)
+#key[Application: Rocq-Cats]
 
 // Integrated Cats (typeprop, 1956fe19). Count declarations under theories/.
 Across 619 theory files, 47 use Minks to declare *51 mixins* and
-*32 packed structures*.
-#v(14pt)
+*32 structs*.
+#v(8pt)
 #key[Future Work]
 
 #[
 #set text(size: 19pt)
-#set list(spacing: 10pt)
+#set list(spacing: 8pt)
 - Formally prove confluence and correctness of the translation to Rocq.
 - Infer each new structure’s place in the hierarchy and automatically register the most appropriate coercions.
 - Support non-forgetful conversions with `Derive`.
 ]
+#v(8pt)
+#key[Publication Plan] #h(8pt) #text(size: 19pt)[ITP short paper, followed by a full-length paper.]
 ]
 
 == References
