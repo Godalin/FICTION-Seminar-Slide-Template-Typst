@@ -28,13 +28,22 @@
   })
   let edges = algebra-parents.filter(((a,b)) => a in positions and b in positions)
     .map(((parent, child)) => edge(label(child), label(parent), "-|>"))
-  if "Rng" in positions {
+  if "Rng" in positions and "AbGroup" in positions {
     edges.push(edge(<Rng>, <AbGroup>, "-|>",
       stroke: (paint: purple, thickness: 1.6pt, dash: "dotted")))
   }
   align(center, diagram(node-stroke: .8pt + purple, node-fill: pale,
     node-inset: inset, node-shape: rect, ..nodes, ..edges))
 }
+
+#let sharing-diamond(purple, pale) = algebra(
+  (Rng: (0, 160), Ring: (-115, 80), CommRng: (115, 80), CommRing: (0, 0)),
+  purple, pale, size: 24pt, inset: 7pt,
+  components: (
+    Rng: [operations $+$ and $times$],
+    Ring: [unit for $times$],
+    CommRng: [commutativity of $times$],
+  ))
 
 #let to-monoid(purple, pale) = algebra(
   (SetC: (240, 330), Magma: (124, 241), PointedSetC: (356, 241),

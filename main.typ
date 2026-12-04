@@ -16,11 +16,15 @@
 #let entry(label, content) = grid(columns: (27%, 1fr), gutter: 14pt,
   key(label), content)
 
-#let motivation(formula, question) = {
+#let motivation(formula, question, ..examples) = {
   v(1fr)
   align(center, text(size: 29pt, fill: purple, formula))
   v(15pt)
   align(center, text(size: 28pt, question))
+  for example in examples.pos() {
+    v(25pt)
+    align(center, text(size: 21pt, example))
+  }
   v(1fr)
 }
 
@@ -41,29 +45,85 @@
 #set text(size: 23pt)
 #set par(justify: false)
 #v(1fr)
-#entry([Why It Matters], [A hierarchy lets us prove a theorem once and reuse it in every structure that supplies its assumptions.])
-#v(24pt)
-#entry([Why It Is Hard], [As a library evolves, we must track which operations its structures share and keep the laws and conversions that depend on them consistent.])
+#grid(columns: (1fr, 1fr), column-gutter: 25pt,
+  [
+    #key[Why It Matters]
+    - Study rings and the homomorphisms between them.
+    - Fix an abelian group and ask which multiplications make it a ring.
+    - Prove a theorem for monoids and use it for rings and fields.
+  ],
+  [
+    #key[Why It Is Hard]
+    - Can we define monoids once and reuse that definition for both addition and multiplication?
+    - Can we switch views of the same data without repackaging it by hand?
+    - Can the library maintain these conversions automatically as the hierarchy evolves?
+  ],
+)
 #v(1fr)
 ]
 
 == Multi-Role Reuse
 
 #motivation(
-  $ underbrace("Rng"(a, m), "addition and multiplication")
-    + underbrace("Monoid"(m), "same multiplication") ==> "Ring" $,
-  [How can the two parents share multiplication \
-   while keeping addition distinct?],
+  $ underbrace("AbGroup"(A,+,0,-), "contains the additive monoid")
+    + underbrace("Monoid"(A,times,1), "multiplicative monoid") ==> "Ring" $,
+  [Can one monoid definition serve both roles?],
 )
+
+#pagebreak()
+
+#[
+#set text(size: 19pt)
+#set par(justify: false, leading: 0.5em)
+#text(size: 17pt)[One carrier $A$, two monoids: $(A,+,0)$ and $(A,times,1)$. Role paths below are schematic.]
+#v(10pt)
+#block[
+  #key[#link("https://github.com/leanprover-community/mathlib4/blob/f32678fb6cd34a4a6cd8eb0f89cab6197b079716/Mathlib/Algebra/Ring/Defs.lean#L128-L133")[Lean / Mathlib]] #h(6pt) #text(size: 17pt)[Mathlib uses `extends` to combine role-specific classes.]
+  #v(3pt)
+  `Ring A extends Semiring A, AddCommGroup A, …` \
+  `  AddCommGroup A → AddMonoid A  (+, 0)` \
+  `  Semiring A     → Monoid A     (×, 1)`
+]
+#v(1fr)
+#block[
+  #key[#link("https://github.com/math-comp/math-comp/blob/mathcomp-2.5.0/algebra/ssralg.v#L1410")[MathComp / HB]] #h(6pt) #text(size: 17pt)[HB mixins supply each role’s operations and laws.]
+  #v(3pt)
+  `PzRing := { A of PzSemiRing A & Zmodule A }` \
+  `  Zmodule    → Nmodule          (add, zero)` \
+  `  PzSemiRing → mul, one, monoid laws`
+]
+#v(1fr)
+#block[
+  #key[Minks] #h(6pt) #text(size: 17pt)[One monoid definition serves both roles through distinct keys.]
+  #v(3pt)
+  `Ring extends Monoid with HasAbGroup, IsDistributive` \
+  `  HasAbGroup → Monoid(hasAdd, hasZero)` \
+  `  Monoid     → Monoid(hasMul, hasOne)`
+]
+]
+
+#pagebreak()
+
+#align(center + horizon, image("figs/ring-component-comparison.png", width: 100%, fit: "contain",
+  alt: "Ring component organization in Mathlib, MathComp with HB, and Minks."))
 
 == Fine-Grained, Role-Preserving Sharing
 
-#motivation(
-  $ "CommRing" &--> "Ring" --> "Rng" \
-    "CommRing" &--> "CommRng" --> "Rng" $,
-  [Do both paths recover the same addition \
-   and the same multiplication?],
-)
+#[
+#v(1fr)
+#algebra.sharing-diamond(purple, pale)
+#v(20pt)
+#align(center, text(size: 22pt)[
+  #key[Fine-grained:] Each operation inherited along both paths appears only once.
+])
+#v(12pt)
+#align(center, text(size: 22pt)[
+  #key[Role-preserving:] Addition and multiplication remain distinct. \
+  Minks recognizes commutativity from CommRng as a new law \
+  for the same multiplication that already has a unit in Ring.
+])
+#v(1fr)
+]
 
 == Automatic Structural Conversions
 
@@ -71,6 +131,7 @@
   $ R : "Ring" quad ==> quad R : "Magma" $,
   [Can a theorem about multiplication \
    accept the ring directly?],
+  [Pass $R$ where a magma is expected. Rocq uses the multiplicative magma of $R$ automatically.],
 )
 
 == Flexible Relative Decomposition
@@ -79,6 +140,7 @@
   $ "Ring" arrow.r.bar underbrace((m, a), "fixed operations"), quad underbrace("IsRingOps"(m, a), "remaining data and laws") $,
   [With multiplication and addition fixed, \
    what else makes a ring?],
+  [Fix addition and multiplication on $A$. The remaining interface supplies $0$ and $1$ and the unit laws for those operations.],
 )
 
 == Automatic Reassembly
@@ -87,6 +149,7 @@
   $ m + a + underbrace("IsRingOps"(m, a), "remaining data and laws") ==> "Ring" $,
   [Can we recover the ring \
    without filling its fields again?],
+  [Rebuild a ring from its two operations and its remaining data. Its multiplicative unit is still the original $1$.],
 )
 
 == Composable Relative Interfaces
@@ -95,6 +158,7 @@
   $ underbrace(a, "fixed addition") + "IsRingOps"(m, a) ==> "HasAbGroup"(A, approx) $,
   [Can the ring witness supply an abelian group \
    for this very addition?],
+  [Keep the fixed addition and take zero, negation and the additive laws from the ring witness to recover its additive group.],
 )
 
 == From SetC to Monoid
