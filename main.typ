@@ -390,29 +390,37 @@ Minks.Struct MonoidalCat
 #key[One Component Model, Six Capabilities]
 #[
 #set text(size: 19pt)
-#grid(columns: (0.96fr, 1.04fr), column-gutter: 12pt, row-gutter: 10pt,
+#grid(columns: (0.96fr, 1.04fr), column-gutter: 12pt, row-gutter: 8pt,
   [Multi-Role Reuse], [Fine-Grained, Role-Preserving Sharing],
   [Automatic Structural Conversions], [Flexible Relative Decomposition],
   [Automatic Reassembly], [Composable Relative Interfaces],
 )
 ]
-#v(8pt)
+#v(5pt)
 #key[Application: Rocq-Cats]
 
-// Integrated Cats (typeprop, 1956fe19). Count declarations under theories/.
-Across 619 theory files, 47 use Minks to declare *51 mixins* and
-*32 structs*.
-#v(8pt)
+// Count explicit Minks.Mixin, Minks.Struct, Class, Record and Structure
+// declarations under theories/, excluding Instance/. Count exports separately.
+#[
+#set text(size: 18pt)
+#link("https://github.com/Godalin/rocq-cats/tree/a863e33e68b65bbc4001a453582d0c9b87ba34be/theories")[Excluding models], Minks declares *116/153 structures (76%)*: 77 mixins, 39 structs. \
+#text(size: 16pt)[
+  Packed mixin exports: *5* on `typeprop`.
+  #link("https://github.com/Godalin/rocq-cats/tree/d32a4689a7e5d1b4fc9a0a4206a18dbbdbcf0154/theories")[Candidate: *7*]
+  (+ `HasCartesian`, `HasCC`).
+]
+]
+#v(5pt)
 #key[Future Work]
 
 #[
 #set text(size: 19pt)
-#set list(spacing: 8pt)
+#set list(spacing: 6pt)
 - Formally prove confluence and correctness of the translation to Rocq.
-- Infer each new structure’s place in the hierarchy and automatically register the most appropriate coercions.
+- Infer where new structures fit and register the appropriate coercions.
 - Support non-forgetful conversions with `Derive`.
 ]
-#v(8pt)
+#v(5pt)
 #key[Publication Plan] #h(8pt) #text(size: 19pt)[ITP short paper, followed by a full-length paper.]
 ]
 
