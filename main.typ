@@ -403,11 +403,9 @@ Minks.Struct MonoidalCat
 // declarations under theories/, excluding Instance/. Count exports separately.
 #[
 #set text(size: 18pt)
-#link("https://github.com/Godalin/rocq-cats/tree/a863e33e68b65bbc4001a453582d0c9b87ba34be/theories")[Excluding models], Minks declares *116/153 structures (76%)*: 77 mixins, 39 structs. \
+#link("https://github.com/Godalin/rocq-cats/tree/d32a4689a7e5d1b4fc9a0a4206a18dbbdbcf0154/theories")[Excluding models], Minks declares *116/153 structures (76%)*: 77 mixins, 39 structs. \
 #text(size: 16pt)[
-  Packed mixin exports: *5* on `typeprop`.
-  #link("https://github.com/Godalin/rocq-cats/tree/d32a4689a7e5d1b4fc9a0a4206a18dbbdbcf0154/theories")[Candidate: *7*]
-  (+ `HasCartesian`, `HasCC`).
+  *7 packed mixin exports*, including `HasCartesian` and `HasCC`.
 ]
 ]
 #v(5pt)
